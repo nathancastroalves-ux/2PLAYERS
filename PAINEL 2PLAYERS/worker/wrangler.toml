@@ -1,0 +1,6 @@
+name = "2players-relay"
+main = "relay.js"
+compatibility_date = "2026-12-18"
+
+[vars]
+BACKEND = "https://189-11-190-232.sslip.io"

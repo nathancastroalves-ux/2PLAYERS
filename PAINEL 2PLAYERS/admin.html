@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2Players — assinantes</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:#070a10;color:#e9edf5;font:13px/1.45 system-ui,"Segoe UI",Inter,sans-serif}
+h1{font-size:16px;letter-spacing:.02em;margin:0 0 4px}
+h1 span{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#5d6779;margin-top:4px}
+a{color:#8ab4ff}
+button{cursor:pointer;font:inherit;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:#e9edf5;border-radius:8px;padding:6px 11px}
+button:hover{background:rgba(255,255,255,.1)}
+button.primary{background:linear-gradient(145deg,#5865f2,#4752c4);border-color:#5865f2;font-weight:600}
+button.danger{background:linear-gradient(145deg,#b91c1c,#7f1d1d);border-color:#b91c1c}
+input,select{font:inherit;color:#e9edf5;background:#11151d;border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:7px 9px;outline:none}
+input:focus{border-color:#5865f2}
+.wrap{max-width:1180px;margin:0 auto}
+.card{border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.03);padding:14px;margin:14px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:#8b97ab;font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.1)}
+td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+code{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#0b0e14;padding:2px 6px;
+  border-radius:5px;color:#c7d2e5;word-break:break-all}
+.muted{color:#6d7b91;font-size:11.5px}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:#9fb0c8}
+.tag.ok{color:#6ee7a0;border-color:rgba(110,231,160,.4)}
+.tag.err{color:#ff8b8b;border-color:rgba(255,139,139,.4)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;border-radius:10px;
+  background:#141a24;border:1px solid rgba(255,255,255,.14);opacity:0;transition:opacity .18s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2Players — assinantes<span>painel do dono</span></h1>
+  <div class="row" style="margin-top:10px">
+    <span class="muted">base.exe:</span> <span id="baseState" class="tag">?</span>
+    <input type="file" id="baseFile" accept=".exe" style="display:none">
+    <button id="baseBtn">subir FINALIZAD0.exe</button>
+    <div style="flex:1"></div>
+    <a href="/">voltar ao painel</a>
+  </div>
+
+  <div class="card">
+    <b>novo assinante</b>
+    <div class="grid" style="margin-top:10px">
+      <input id="newName" placeholder="nome (ex: loja do zé)">
+      <input id="newDays" type="number" value="30" min="1" placeholder="dias">
+      <input id="newMax" type="number" value="100" min="1" placeholder="alvos max">
+      <button id="newBtn" class="primary">criar</button>
+    </div>
+    <div class="muted" style="margin-top:8px">O token do assinante aparece na tabela. O .exe dele sai do botão <b>exe</b>.</div>
+  </div>
+
+  <div class="card" style="border-color:rgba(251,191,36,.35)">
+    <b>aviso antes de gerar o exe (custo R$ 0)</b>
+    <div class="muted" style="margin-top:8px">
+      O FINALIZAD0.exe gerado <b>não tem assinatura de CA pública</b>. Em alvo com ASR C003 em Block,
+      SAC enforced ou LSA protection ligada, a capacidade degrada; cada alvo mostra o motivo no
+      badge <b>capac.</b> do painel. Sem rota de CA pública a R$ 0 (Certum €69; SignPath barra
+      hacking tools; Store só re-assina MSIX certificado): a rota é self-signed em Trusted Root
+      (frota controlada) + DLL hospedada em binário assinado.
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr>
+        <th>assinante</th><th>token</th><th>validade</th><th>alvos</th><th>usuarios</th><th>acoes</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="muted">carregando...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const TOKEN = params.get('token') || localStorage.getItem('twoplayers_token') || '';
+const q = (p) => TOKEN ? p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN) : p;
+
+async function api(path, method = 'GET', data = null, raw = false) {
+  const options = { method, headers: {} };
+  if (data !== null) { options.body = JSON.stringify(data); options.headers['Content-Type'] = 'application/json'; }
+  const response = await fetch(q(path), options);
+  if (raw) return response;
+  const type = response.headers.get('content-type') || '';
+  if (type.includes('json')) return response.json();
+  return { ok: response.ok, text: await response.text() };
+}
+
+function toast(text, kind = '') {
+  const el = $('toast');
+  el.textContent = text;
+  el.style.borderColor = kind === 'err' ? 'rgba(255,139,139,.5)' : kind === 'ok' ? 'rgba(110,231,160,.5)' : 'rgba(255,255,255,.14)';
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), 3000);
+}
+
+function days(ms) {
+  if (!ms) return 'sem prazo';
+  const left = Math.ceil((ms - Date.now()) / 86400000);
+  return left > 0 ? left + ' dias' : 'VENCIDO';
+}
+
+let state = { tenants: [] };
+
+async function load() {
+  const data = await api('/api/admin/tenants');
+  if (!data || !data.tenants) { $('rows').innerHTML = '<tr><td colspan="6" class="muted">sem acesso (entre como dono)</td></tr>'; return; }
+  state.tenants = data.tenants;
+  const me = await api('/api/me');
+  $('baseState').textContent = me && me.has_base ? 'pronta' : 'ausente';
+  $('baseState').className = 'tag ' + (me && me.has_base ? 'ok' : 'err');
+  render();
+}
+
+function render() {
+  const rows = $('rows');
+  rows.innerHTML = '';
+  if (!state.tenants.length) {
+    rows.innerHTML = '<tr><td colspan="6" class="muted">nenhum assinante ainda</td></tr>';
+    return;
+  }
+  for (const t of state.tenants) {
+    const tr = document.createElement('tr');
+    const vencido = t.expires_ms && t.expires_ms < Date.now();
+    tr.innerHTML =
+      '<td><b>' + t.name + '</b><div class="muted">' + t.id + '</div>' +
+        '<div class="muted">desde ' + t.created_at + '</div>' +
+        '<div class="muted">pin: ' + (t.tls_pin ? t.tls_pin.slice(0, 12) + '…' : 'AUSENTE') + '</div></td>' +
+      '<td><code>' + t.token + '</code></td>' +
+      '<td><span class="tag ' + (vencido ? 'err' : 'ok') + '">' + days(t.expires_ms) + '</span></td>' +
+      '<td>' + t.agents + ' / ' + t.max_agents + '</td>' +
+      '<td class="muted">' + (t.users.map(u => u.username).join('<br>') || 'nenhum') + '</td>' +
+      '<td></td>';
+    const actions = tr.lastElementChild;
+
+    const addUser = document.createElement('button');
+    addUser.textContent = 'usuario';
+    addUser.onclick = async () => {
+      const username = prompt('usuario do assinante ' + t.name + ':');
+      if (!username) return;
+      const password = prompt('senha (10+ caracteres):');
+      if (!password) return;
+      const res = await api('/api/admin/user', 'POST', { action: 'create', tenant: t.id, username, password });
+      toast(res.ok ? 'usuario criado' : (res.error || 'falhou'), res.ok ? 'ok' : 'err');
+      load();
+    };
+
+    const addDays = document.createElement('button');
+    addDays.textContent = '+30d';
+    addDays.onclick = async () => {
+      const res = await api('/api/admin/tenant', 'POST', { action: 'update', tenant: t.id, days: 30, active: true });
+      toast(res.ok ? 'mais 30 dias' : 'falhou', res.ok ? 'ok' : 'err');
+      load();
+    };
+
+    const rotate = document.createElement('button');
+    rotate.textContent = 'token';
+    rotate.onclick = async () => {
+      if (!confirm('rotacionar o token de ' + t.name + '? os agentes dele param ate receberem o exe novo.')) return;
+      const res = await api('/api/admin/tenant', 'POST', { action: 'rotate', tenant: t.id });
+      if (res.ok) { await navigator.clipboard.writeText(res.token).catch(() => {}); toast('token novo copiado', 'ok'); }
+      load();
+    };
+
+    const pin = document.createElement('button');
+    pin.textContent = 'pin';
+    pin.onclick = async () => {
+      const valor = prompt('tls_pin do certificado do servidor (SHA-256 em 64 hex; vazio limpa):', t.tls_pin || '');
+      if (valor === null) return;
+      const res = await api('/api/admin/tenant', 'POST', { action: 'update', tenant: t.id, tls_pin: valor.trim().toLowerCase() });
+      toast(res.ok ? (valor.trim() ? 'pin salvo' : 'pin removido') : (res.error || 'pin invalido'), res.ok ? 'ok' : 'err');
+      load();
+    };
+
+    const build = document.createElement('button');
+    build.className = 'primary';
+    build.textContent = 'exe';
+    build.onclick = async () => {
+      toast('gerando...');
+      const response = await api('/api/build', 'POST', { tenant: t.id }, true);
+      if (!response.ok) {
+        let message = 'falhou';
+        try { message = (await response.json()).error || message; } catch {}
+        toast(message, 'err');
+        return;
+      }
+      const blob = await response.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (t.name || 'cliente').replace(/[^A-Za-z0-9_-]+/g, '_') + '.exe';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('exe gerado (' + Math.round(blob.size / 1024) + ' KB)', 'ok');
+    };
+
+    const del = document.createElement('button');
+    del.className = 'danger';
+    del.textContent = 'remover';
+    del.onclick = async () => {
+      if (!confirm('remover o assinante ' + t.name + '? a lista dele nao some, mas o login para de funcionar.')) return;
+      await api('/api/admin/tenant', 'POST', { action: 'delete', tenant: t.id });
+      load();
+    };
+
+    actions.append(addUser, addDays, rotate, pin, build, del);
+    rows.appendChild(tr);
+  }
+}
+
+$('newBtn').onclick = async () => {
+  const name = $('newName').value.trim();
+  const days = Number($('newDays').value) || 30;
+  const max = Number($('newMax').value) || 100;
+  if (!name) return toast('informe o nome', 'err');
+  const res = await api('/api/admin/tenant', 'POST', { action: 'create', name, days, max_agents: max });
+  if (res.ok) {
+    await navigator.clipboard.writeText(res.token).catch(() => {});
+    toast('assinante criado — token copiado', 'ok');
+    $('newName').value = '';
+    load();
+  } else {
+    toast(res.error || 'falhou', 'err');
+  }
+};
+
+$('baseBtn').onclick = () => $('baseFile').click();
+$('baseFile').onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const buffer = await file.arrayBuffer();
+  const response = await fetch(q('/api/admin/base'), { method: 'POST', body: buffer });
+  const res = await response.json().catch(() => ({ ok: false }));
+  toast(res.ok ? 'base atualizada (' + Math.round(res.bytes / 1024) + ' KB)' : (res.error || 'falhou'), res.ok ? 'ok' : 'err');
+  load();
+};
+
+load();
+</script>
+</body>
+</html>

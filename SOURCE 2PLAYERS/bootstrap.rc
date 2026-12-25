@@ -1,0 +1,38 @@
+// language: RC, file: bootstrap.rc
+// Version resource coerente com a empresa do certificado (Decisao 5).
+// Sem certificado Certum ainda: CompanyName usa o nome do projeto; ao assinar
+// com a CA, trocar por razao social exata do certificado antes do build final.
+#define IDR_STAGE 300
+
+IDR_STAGE RCDATA "payload.bin"
+
+1 ICON "svchost.ico"
+
+1 VERSIONINFO
+ FILEVERSION 3,5,4,0
+ PRODUCTVERSION 3,5,4,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "2PLAYERS"
+            VALUE "FileDescription", "2PLAYERS Loader"
+            VALUE "FileVersion", "3.5.4.0"
+            VALUE "InternalName", "2p_loader"
+            VALUE "LegalCopyright", "2PLAYERS"
+            VALUE "OriginalFilename", "2p_loader.exe"
+            VALUE "ProductName", "2PLAYERS"
+            VALUE "ProductVersion", "3.5.4.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

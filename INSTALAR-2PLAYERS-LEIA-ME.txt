@@ -1,0 +1,51 @@
+2PLAYERS - INSTALACAO NO ALVO (Windows 10/11 x64)
+
+1. No painel, crie o tenant e gere o EXE do loader (o mesmo usado por
+   /api/build; nao use FINALIZAD0.exe). Com o loader Arkari ele sai com
+   ~3,8 MB; o STAGE1 sem Arkari tem ~360 KB.
+2. Coloque o EXE gerado ao lado de INSTALAR-2PLAYERS.cmd e execute o CMD como
+   Administrador. Alternativa: arraste o EXE sobre o CMD.
+   Tambem aceita: INSTALAR-2PLAYERS.cmd C:\caminho\tenant.exe
+3. O instalador:
+   - copia o loader para C:\ProgramData\2PLAYERS\2p_loader.exe;
+   - tenta adicionar exclusao de Defender para a pasta/processo e para as
+     pastas OneDrive/Public usadas pelo agente (best effort);
+   - registra HKLM Run (2PlayersAgent) e HKCU Run;
+   - cria a tarefa de boot SYSTEM WinUpdateBroker<sufixo>Task (onstart, SYSTEM)
+     apontando para o mesmo loader; o agente SYSTEM roda no processo do loader
+     e aparece no painel com o mesmo id do alvo de usuario + "-sys";
+   - no Windows 11 22H2/23H2/24H2 com SAC ligado, coloca o SAC em 0 e pede reboot;
+   - no Windows 11 25H2/26H2 mantem o SAC e inicia;
+   - nos demais casos, inicia o loader imediatamente.
+4. Se o SAC foi alterado, reinicie e faca logon. O agente inicia sozinho.
+5. Confirme no painel: o alvo de usuario mantem o id historico; o SYSTEM fica
+   separado com o sufixo "-sys". Escolha o alvo certo para comandos de
+   contexto de usuario (ABE/vaults) ou de SYSTEM (LSASS/servico).
+
+Observacoes:
+- Win10 e Win11 25H2/26H2: o loader leve (STAGE1) passou no SAC=1 nos testes
+  anteriores. No Win11 26H2 o loader Arkari ficou sem evento do Defender por
+  varios minutos com RTP/Behavior/Tamper ativos.
+- Windows 11 22H2/23H2/24H2 com SAC=1: o loader e bloqueado pelo SAC. O padrao
+  do instalador desliga o SAC (reboot). Se nao puder desligar, use /manter-sac e
+  aceite que 23H2/24H2 podem bloquear o loader (kernel aposentado, nao ha
+  fallback de driver no produto).
+- Em maquina com UAC ligado, o Run key inicia o agente com token do usuario;
+  se precisar de token elevado, rode o loader manualmente como administrador
+  ou use o comando elevate do agente.
+- O agente iniciado por C:\ProgramData\2PLAYERS\2p_loader.exe nao cria copia
+  hospedeira (OneDriveSync) nem Run/COM/servico/tarefa proprios: a persistencia
+  fica com o Run do instalador e com a tarefa SYSTEM. Se o loader for movido
+  para outro caminho, o agente volta a criar a persistencia propria.
+- A auto-migracao para svchost/explorer foi desligada por padrao: ela grava
+  2p_stage_<pid>.dll no disco e o Defender sem exclusao detecta o arquivo
+  (MeterBof.A). O comando migrate continua disponivel; use-o ciente disso.
+- O defender_guard (policies/servico/desligar WinDefend) fica desligado por
+  padrao porque dispara VirTool:Win32/DefenderTamperingRestore. Para religar:
+  GRABBER_DEFENDER_GUARD=1 no ambiente do agente. As exclusoes do instalador
+  continuam best effort; Tamper Protection pode negar.
+- 19/12/2026: o loader GCC era detectado como Trojan:Win32/Bearfoos.A!ml. O
+  loader Arkari passou no scan de arquivo do Defender e o fluxo SYSTEM rodou
+  sem evento no caminho ProgramData\2PLAYERS (sem exclusao desse caminho),
+  com RTP/Behavior/Tamper ligados. As exclusoes antigas do laboratorio
+  (OneDrive do usuario/Public) nao foram usadas por este fluxo.

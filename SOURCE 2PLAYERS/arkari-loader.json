@@ -1,0 +1,11 @@
+{
+  "randomSeed": "2PLAYERS-ARKARI-2026-12-18-000000",
+  "indbr": { "enable": true, "level": 3 },
+  "icall": { "enable": true, "level": 3 },
+  "indgv": { "enable": true, "level": 3 },
+  "fla": { "enable": true },
+  "cse": { "enable": true },
+  "cie": { "enable": true, "level": 3 },
+  "cfe": { "enable": true, "level": 3 },
+  "rtti": { "enable": true }
+}

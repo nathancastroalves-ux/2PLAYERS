@@ -1,0 +1,35 @@
+# build outputs
+out/
+*.exe
+*.dll
+*.sys
+*.obj
+*.o
+*.lib
+*.bin
+*.dmp
+*.log
+*.zip
+*.7z
+*.bak
+*.bak-*
+*.pid
+
+# runtime data and secrets
+PAINEL 2PLAYERS/data/
+PAINEL 2PLAYERS/runtime/
+PAINEL 2PLAYERS/panel_token.txt
+PANEL-EXE/node_modules/
+PANEL-EXE/dist/
+PANEL-EXE/attest-panel.key
+PANEL-EXE/main.jsc
+PANEL-EXE/main.jsc.enc
+PANEL-EXE/main.obf.js
+SOURCE 2PLAYERS/data/
+SOURCE 2PLAYERS/payload_key*.h
+SOURCE 2PLAYERS/agent_stage.bin
+ROOT-2FA-ENROLL.txt
+passphrase.txt
+*.key
+*.pfx
+*.csr

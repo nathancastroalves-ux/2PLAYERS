@@ -1,0 +1,60 @@
+{
+  "name": "2players-panel",
+  "version": "3.6.0",
+  "description": "2PLAYERS desktop panel",
+  "main": "main.js",
+  "author": "2PLAYERS",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.twoplayers.panel",
+    "productName": "2PLAYERS",
+    "artifactName": "2PLAYERS-Painel.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "icon.ico"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "extraResources": [
+      {
+        "from": "guard/guard.exe",
+        "to": "2p-guard.exe"
+      },
+      {
+        "from": "main.jsc.enc",
+        "to": "main.jsc.enc"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "javascript-obfuscator": "^5.12.1"
+  },
+  "allowScripts": {
+    "electron@45.8.1": true
+  },
+  "dependencies": {
+    "bytenode": "^2.3.0"
+  }
+}

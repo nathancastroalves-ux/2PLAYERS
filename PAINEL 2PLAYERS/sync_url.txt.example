@@ -1,0 +1,12 @@
+# URL fixa do Worker (Cloudflare). Copie este arquivo para sync_url.txt
+# e troque pela sua URL real — sem barra no fim.
+#
+#   https://2players.SEU-SUBDOMINIO.workers.dev
+#
+# Com isso preenchido, o painel:
+#   - empurra a lista para a nuvem a cada 45 s
+#   - puxa a lista ao subir (recupera tudo em PC novo, até depois de format)
+#   - publica a URL viva do tunel em /rendezvous (2o canal de descoberta)
+#
+# Sem isso, o painel funciona igual, mas a lista só existe neste PC
+# (banco + espelho + backups + PAINEL.bat).

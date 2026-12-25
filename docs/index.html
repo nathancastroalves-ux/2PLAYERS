@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2PLAYERS — Windows userland C2 / red-team framework</title>
+  <meta name="description" content="2PLAYERS is an open-source Windows userland C2 / red-team framework: two-stage loader + native agent, multi-tenant C2 panel and Electron client.">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; background: #0d1117; color: #c9d1d9; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+    h1 { font-size: 2.4rem; margin: 0 0 8px; color: #f0f6fc; letter-spacing: -0.02em; }
+    h2 { color: #f0f6fc; margin-top: 36px; }
+    .lead { color: #8b949e; font-size: 1.15rem; }
+    a { color: #58a6ff; }
+    code { background: #161b22; padding: 2px 6px; border-radius: 6px; font-size: 0.92em; }
+    pre { background: #161b22; padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #21262d; vertical-align: top; }
+    th { color: #f0f6fc; font-weight: 600; }
+    .note { color: #8b949e; font-size: 0.92rem; }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #21262d; color: #8b949e; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>2PLAYERS</h1>
+  <p class="lead">Open-source Windows userland C2 / red-team framework (x64) — two-stage loader + native agent, multi-tenant C2 panel and Electron desktop client.</p>
+  <p><a href="https://github.com/nathancastroalves-ux/2PLAYERS">GitHub repository</a> · <a href="https://github.com/nathancastroalves-ux/2PLAYERS/blob/main/LICENSE">MIT License</a></p>
+
+  <h2>Components</h2>
+  <table>
+    <tr><th>Path</th><th>Role</th></tr>
+    <tr><td><code>SOURCE 2PLAYERS/</code></td><td>C++20 agent and loader. Two-stage <code>payload.bin = [nonce][AES-256-CTR]</code>, W^X in-memory mapping, imports by hash, threadpool execution, capability probe, remote shell, file/process/service/registry control, screen, keylogger, browser credentials, Wi-Fi/RDP, LSASS path, elevation, persistence, C2 failover and self-update.</td></tr>
+    <tr><td><code>PAINEL 2PLAYERS/</code></td><td>Node.js multi-tenant C2 panel: ECDH P-256 + AES-256-GCM, optional mTLS, RBAC, encrypted vault, audit, build/pack tools, web UI and test suite.</td></tr>
+    <tr><td><code>PANEL-EXE/</code></td><td>Electron desktop client for the panel.</td></tr>
+    <tr><td><code>third_party/</code></td><td>Vendored components with their own licenses (GodPotato, COFFLoader, LevelDB, Snappy, Monocypher, stack spoof).</td></tr>
+  </table>
+
+  <h2>Build</h2>
+  <p>Windows 10/11 x64, MinGW-w64 g++ (C++20), Node.js 24. Electron/electron-builder for the desktop client.</p>
+<pre>BUILD.cmd
+PAINEL 2PLAYERS\PAINEL.bat</pre>
+  <p class="note">Laboratory tooling (Arkari LLVM plugin, VM harnesses, local Windows SDK, prebuilt installer helper) is not part of the public source snapshot.</p>
+
+  <h2>License</h2>
+  <p>MIT for the project. Third-party components keep their own licenses; see the files under <code>third_party/</code> and <code>SOURCE 2PLAYERS/third_party/</code>.</p>
+
+  <h2>Scope</h2>
+  <p>Intended for authorized security testing, red-team labs and security research. Use only on systems you own or are explicitly authorized to test.</p>
+
+  <footer>Copyright (c) 2026 Nathan de Castro Alves · MIT</footer>
+</main>
+</body>
+</html>
