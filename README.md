@@ -5,6 +5,17 @@ native agent, a multi-tenant operator panel and an Electron desktop client. Buil
 for authorized security research, penetration tests and lab exercises on Windows
 10 and 11.
 
+## Release 1.1.2.0
+
+**29 December 2026** — Microsoft Store-signed MSIX for Windows x64:
+
+- [Download 2PLAYERS 1.1.2.0](https://nathancastroalves-ux.github.io/2PLAYERS/download.html)
+- [Microsoft Store listing](https://apps.microsoft.com/detail/9NQG5870F0JS)
+- SHA-256: `a342dbb253b72fddb4f78ab24ad240bc2c68f7f84dc97afdfa195760ea116200`
+- Stability fixes: automatic persistence uses Run/Startup/COM/task via COM (no
+  shell `schtasks`/`sc.exe`); the `Agent` mutex is acquired before installers;
+  resident/agent spawning is idempotent.
+
 ## Components
 
 | Path | Role |
