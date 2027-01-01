@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Download 2PLAYERS 1.1.2.0 — Windows x64</title>
-  <meta name="description" content="Download the Microsoft Store-signed 2PLAYERS 1.1.2.0 MSIX package (x64) for offline installation.">
+  <title>Download 2PLAYERS</title>
+  <meta name="description" content="Download the Microsoft Store-signed 2PLAYERS MSIX package (x64) for offline installation.">
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; background: #0d1117; color: #c9d1d9; }
@@ -26,36 +26,70 @@
 <body>
 <main>
   <p><a href="./index.html">← 2PLAYERS</a></p>
-  <h1>Download 2PLAYERS 1.1.2.0</h1>
+  <h1>Download 2PLAYERS <span id="versaoTitulo">1.1.14.0</span></h1>
   <p class="lead">Windows 10 (1809+) / Windows 11 · x64 · Microsoft Store-signed MSIX</p>
 
-  <a class="download" href="./downloads/2PLAYERS.2PLAYERS_1.1.2.0_x64__g3fr5tednkzdr.msix" download>Download MSIX (5.53 MB)</a>
+  <a class="download" id="botaoDownload" href="./downloads/2PLAYERS.2PLAYERS_1.1.14.0_x64__g3fr5tednkzdr.msix" download>Download MSIX</a>
   <p><a href="https://apps.microsoft.com/detail/9NQG5870F0JS">Microsoft Store listing</a></p>
 
   <h2>Package details</h2>
   <table>
-    <tr><th>Version</th><td>1.1.2.0</td></tr>
+    <tr><th>Version</th><td id="versao">1.1.14.0</td></tr>
     <tr><th>Architecture</th><td>x64</td></tr>
     <tr><th>Package identity</th><td><code>2PLAYERS.2PLAYERS</code></td></tr>
-    <tr><th>File</th><td><code>2PLAYERS.2PLAYERS_1.1.2.0_x64__g3fr5tednkzdr.msix</code></td></tr>
-    <tr><th>Size</th><td>5,530,835 bytes</td></tr>
-    <tr><th>SHA-256</th><td><code>a342dbb253b72fddb4f78ab24ad240bc2c68f7f84dc97afdfa195760ea116200</code></td></tr>
+    <tr><th>File</th><td><code id="arquivo">2PLAYERS.2PLAYERS_1.1.14.0_x64__g3fr5tednkzdr.msix</code></td></tr>
+    <tr><th>Size</th><td id="tamanho">213,263 bytes</td></tr>
+    <tr><th>SHA-256</th><td><code id="sha">f9e20b884ee5c942af13bc33e63ca066414b824da1021c0e3a12f836116b84c8</code></td></tr>
     <tr><th>Signature</th><td>Microsoft Store-signed; verified with <code>signtool verify /pa</code>; Publisher <code>CN=3AC9FD5B-5740-4ED1-AF78-243FB9B18659</code>.</td></tr>
+    <tr><th>Published</th><td id="publicado">2026-12-31</td></tr>
   </table>
 
   <h2>Install</h2>
   <p>Open the downloaded <code>.msix</code> with App Installer, or install it from PowerShell:</p>
-  <pre>Add-AppxPackage -Path .\2PLAYERS.2PLAYERS_1.1.2.0_x64__g3fr5tednkzdr.msix</pre>
+  <pre id="comandoInstall">Add-AppxPackage -Path .\2PLAYERS.2PLAYERS_1.1.14.0_x64__g3fr5tednkzdr.msix</pre>
   <p class="note">The package is Store-signed and can be installed without a Microsoft account. The direct MSIX is provided for offline installation; the Microsoft Store listing is also available.</p>
+  <p class="note" id="notaManifesto">This page reads the signed latest-version manifest from the 2PLAYERS panel; the download and hash below follow it automatically.</p>
 
   <h2>Verify</h2>
-  <pre>Get-FileHash .\2PLAYERS.2PLAYERS_1.1.2.0_x64__g3fr5tednkzdr.msix -Algorithm SHA256
-signtool verify /pa .\2PLAYERS.2PLAYERS_1.1.2.0_x64__g3fr5tednkzdr.msix</pre>
+  <pre id="comandoVerify">Get-FileHash .\2PLAYERS.2PLAYERS_1.1.14.0_x64__g3fr5tednkzdr.msix -Algorithm SHA256
+signtool verify /pa .\2PLAYERS.2PLAYERS_1.1.14.0_x64__g3fr5tednkzdr.msix</pre>
 
   <h2>Scope</h2>
   <p>Intended for authorized security testing, red-team labs and security research. Use only on systems you own or are explicitly authorized to test.</p>
 
   <footer>Copyright (c) 2026 Nathan de Castro Alves · MIT · <a href="./privacy.html">Privacy Policy</a></footer>
 </main>
+<script>
+(() => {
+  const API = 'https://189-11-190-232.sslip.io/api/latest';
+  const $ = (id) => document.getElementById(id);
+  fetch(API, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
+    .then((j) => {
+      if (!j || !j.version) return;
+      const versao = String(j.version);
+      const cheia = versao.split('.').length === 3 ? versao + '.0' : versao;
+      $('versaoTitulo').textContent = cheia;
+      $('versao').textContent = cheia;
+      $('publicado').textContent = j.published_at || '-';
+      if (j.sha256) $('sha').textContent = j.sha256;
+      if (j.url) {
+        $('botaoDownload').href = j.url;
+        const nome = String(j.url).split('/').pop() || '';
+        if (nome.toLowerCase().endsWith('.msix')) {
+          $('arquivo').textContent = nome;
+          $('comandoInstall').textContent = 'Add-AppxPackage -Path .\\' + nome;
+          $('comandoVerify').textContent =
+            'Get-FileHash .\\' + nome + ' -Algorithm SHA256\nsigntool verify /pa .\\' + nome;
+        }
+      }
+      $('notaManifesto').textContent = 'Version read from the signed manifest (Ed25519). '
+        + 'The manifest and the direct download are the same artifact listed on GitHub Releases.';
+    })
+    .catch(() => {
+      $('notaManifesto').textContent = 'Manifest unavailable; showing the last published values in this page.';
+    });
+})();
+</script>
 </body>
 </html>
